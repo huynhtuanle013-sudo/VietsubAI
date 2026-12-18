@@ -6,6 +6,7 @@ import com.vietsub.ai.model.*
 import com.vietsub.ai.network.MultiPlatformDownloader
 import com.xianxiadub.studio.core.WhisperNative
 import io.ktor.http.*
+import io.ktor.http.content.*
 import io.ktor.serialization.kotlinx.json.*
 import io.ktor.server.application.*
 import io.ktor.server.cio.*
@@ -158,7 +159,7 @@ class VietsubServer(private val context: Context) {
                                 put(android.provider.MediaStore.Video.Media.RELATIVE_PATH, "Movies/VietsubAI")
                             }
                         }
-                        val resolver = context.contentResolver
+                        val resolver = this@VietsubServer.context.contentResolver
                         val uri = resolver.insert(android.provider.MediaStore.Video.Media.EXTERNAL_CONTENT_URI, values)
                         if (uri != null) {
                             resolver.openOutputStream(uri)?.use { out ->
@@ -187,11 +188,11 @@ class VietsubServer(private val context: Context) {
                                 val extracted = if (videoFile.exists()) mediaEngine.extractAudio16kPcm(videoFile, pcmFile) else false
 
                                 jobs[id] = jobs[id]!!.copy(progress = 50, stage = "Đang nhận diện giọng nói (Whisper)...")
-                                val modelFile = File(context.filesDir, "models/ggml-base.bin")
+                                val modelFile = File(this@VietsubServer.context.filesDir, "models/ggml-base.bin")
                                 if (!modelFile.exists()) {
                                     modelFile.parentFile?.mkdirs()
                                     try {
-                                        context.assets.open("models/ggml-base.bin").use { input ->
+                                        this@VietsubServer.context.assets.open("models/ggml-base.bin").use { input ->
                                             modelFile.outputStream().use { output -> input.copyTo(output) }
                                         }
                                     } catch (_: Exception) { }
