@@ -20,6 +20,8 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.Json
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.RequestBody.Companion.toRequestBody
 import java.io.File
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
@@ -312,8 +314,8 @@ class VietsubServer(private val context: Context) {
                         val bodyJson = """{"contents":[{"parts":[{"text":${Json.encodeToString(kotlinx.serialization.serializer<String>(), prompt)}}]}]}"""
                         val url = "https://generativelanguage.googleapis.com/v1beta/models/${appConfig.geminiModel}:generateContent?key=${appConfig.geminiApiKey}"
                         val client = okhttp3.OkHttpClient()
-                        val mediaType = okhttp3.MediaType.parse("application/json; charset=utf-8")
-                        val httpReq = okhttp3.Request.Builder().url(url).post(okhttp3.RequestBody.create(mediaType, bodyJson)).build()
+                        val mediaType = "application/json; charset=utf-8".toMediaType()
+                        val httpReq = okhttp3.Request.Builder().url(url).post(bodyJson.toRequestBody(mediaType)).build()
                         val respText = client.newCall(httpReq).execute().use { it.body?.string() ?: "" }
                         call.respond(mapOf("ok" to true, "raw" to respText))
                     }

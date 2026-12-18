@@ -4,8 +4,10 @@ import com.vietsub.ai.model.DownloadStatus
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
+import okhttp3.RequestBody.Companion.toRequestBody
 import java.io.File
 import java.io.RandomAccessFile
 import java.util.UUID
@@ -96,11 +98,11 @@ class MultiPlatformDownloader(private val outputDir: File) {
         // 2. Universal resolver (YouTube, Facebook, Instagram, Bilibili, TikTok fallback) via Cobalt API
         try {
             val jsonBody = """{"url":"$cleanUrl","videoQuality":"1080"}"""
-            val mediaType = okhttp3.MediaType.parse("application/json; charset=utf-8")
+            val mediaType = "application/json; charset=utf-8".toMediaType()
             val req = Request.Builder()
                 .url("https://api.cobalt.tools/")
                 .addHeader("Accept", "application/json")
-                .post(okhttp3.RequestBody.create(mediaType, jsonBody))
+                .post(jsonBody.toRequestBody(mediaType))
                 .build()
             client.newCall(req).execute().use { resp ->
                 val body = resp.body?.string() ?: ""
