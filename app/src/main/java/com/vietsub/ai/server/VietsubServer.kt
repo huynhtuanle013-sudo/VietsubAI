@@ -79,7 +79,7 @@ class VietsubServer(private val context: Context) {
                             SystemInfoResponse(
                                 appName = "Vietsub AI",
                                 version = "2.0.0",
-                                whisperLoaded = WhisperNative.INSTANCE.isLibraryLoaded(),
+                                whisperLoaded = WhisperNative.isLibraryLoaded(),
                                 apiVersion = "v2"
                             )
                         )
@@ -199,12 +199,12 @@ class VietsubServer(private val context: Context) {
                                 }
                                 val parsedLines = mutableListOf<DialogueLine>()
 
-                                if (extracted && pcmFile.exists() && modelFile.exists() && WhisperNative.INSTANCE.isLibraryLoaded()) {
+                                if (extracted && pcmFile.exists() && modelFile.exists() && WhisperNative.isLibraryLoaded()) {
                                     val samples = mediaEngine.readPcmAsFloatArray(pcmFile)
-                                    val ctx = WhisperNative.INSTANCE.initContext(modelFile.absolutePath)
+                                    val ctx = WhisperNative.initContext(modelFile.absolutePath)
                                     if (ctx != 0L) {
-                                        val rawText = WhisperNative.INSTANCE.transcribeAudio(ctx, samples, 4, req.targetLanguage, null)
-                                        WhisperNative.INSTANCE.freeContext(ctx)
+                                        val rawText = WhisperNative.transcribeAudio(ctx, samples, 4, req.targetLanguage, null)
+                                        WhisperNative.freeContext(ctx)
                                         rawText.lines().filter { it.isNotBlank() }.forEachIndexed { idx, line ->
                                             parsedLines.add(DialogueLine(id = idx + 1, startMs = idx * 3000L, endMs = (idx + 1) * 3000L, originalText = line.trim()))
                                         }
