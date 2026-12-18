@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Vietsub AI — Trình Chỉnh Sửa</title>
+  <link rel="stylesheet" href="/style.css" />
+  <style>
+    .player-wrap { position: relative; width: 100%; background: #000; border-radius: 10px; overflow: hidden; }
+    .sub-overlay {
+      position: absolute; left: 8%; right: 8%; bottom: 14%;
+      text-align: center; pointer-events: none;
+      text-shadow: 0 2px 6px rgba(0,0,0,0.95), 0 0 2px #000;
+      font-weight: 700; line-height: 1.3;
+    }
+    .style-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 10px; }
+    .time-inputs { display: flex; gap: 6px; align-items: center; }
+    .time-inputs input { width: 64px; padding: 4px 6px; font-size: 0.78rem; background: var(--card); border: 1px solid var(--border); color: var(--text); border-radius: 6px; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <a href="/" class="icon-btn" title="Quay lại">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="19" y1="12" x2="5" y2="12"></line>
+          <polyline points="12 19 5 12 12 5"></polyline>
+        </svg>
+      </a>
+      <div>
+        <h1>Trình Chỉnh Sửa</h1>
+        <span class="badge" id="editorVideoName">Video</span>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px">
+      <button class="btn" style="background:#1e293b;padding:8px 10px" id="btnExportSrt">.SRT</button>
+      <button class="btn" style="background:#8b5cf6;padding:8px 12px" id="btnTranslateAll">Dịch AI</button>
+      <button class="btn primary" style="flex:0;padding:8px 14px" id="btnExport">Xuất Video</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="card" style="padding:12px">
+      <div class="player-wrap">
+        <video id="videoPlayer" controls style="width:100%;display:block;max-height:260px"></video>
+        <div id="subOverlay" class="sub-overlay" style="font-size:18px;color:#ffffff"></div>
+      </div>
+      <div class="style-row">
+        <select id="srcLang" title="Ngôn ngữ gốc">
+          <option value="auto">Gốc: Tự động</option>
+          <option value="zh">Gốc: Tiếng Trung</option>
+          <option value="en">Gốc: Tiếng Anh</option>
+          <option value="ja">Gốc: Tiếng Nhật</option>
+          <option value="ko">Gốc: Tiếng Hàn</option>
+        </select>
+        <select id="dstLang" title="Ngôn ngữ đích">
+          <option value="vi" selected>Đích: Tiếng Việt</option>
+          <option value="en">Đích: Tiếng Anh</option>
+        </select>
+        <select id="transStyle" title="Phong cách dịch">
+          <option value="general">Phong cách: Tự nhiên</option>
+          <option value="xianxia">Tiên hiệp / Cổ trang</option>
+          <option value="anime">Anime / Gen Z</option>
+          <option value="documentary">Thuyết minh / Tài liệu</option>
+        </select>
+      </div>
+      <div class="style-row">
+        <select id="subFont">
+          <option value="sans-serif">Mặc định</option>
+          <option value="'BeVietnamPro', sans-serif">BeVietnamPro</option>
+          <option value="'Montserrat', sans-serif">Montserrat</option>
+          <option value="'Cinzel', serif">Cinzel</option>
+        </select>
+        <select id="subSize">
+          <option value="16px">16px</option>
+          <option value="18px" selected>18px</option>
+          <option value="22px">22px</option>
+          <option value="26px">26px</option>
+        </select>
+        <input type="color" id="subColor" value="#ffffff" title="Màu chữ" style="width:36px;height:34px;border:none;background:none;cursor:pointer" />
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-header">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+        </svg>
+        <h2>Lồng Tiếng AI &amp; Auto Ducking</h2>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+        <label style="display:flex;align-items:center;gap:8px;font-size:0.9rem">
+          <input type="checkbox" id="chkDucking" checked />
+          Tự động giảm nhạc nền (Auto Ducking)
+        </label>
+        <select id="ttsVoice">
+          <option value="vi-VN-HoaiMyNeural">Hoài My (Nữ)</option>
+          <option value="vi-VN-NamMinhNeural">Nam Minh (Nam)</option>
+        </select>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-header" style="justify-content:space-between">
+        <div style="display:flex;align-items:center;gap:10px">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="8" y1="6" x2="21" y2="6"></line>
+            <line x1="8" y1="12" x2="21" y2="12"></line>
+            <line x1="8" y1="18" x2="21" y2="18"></line>
+          </svg>
+          <h2>Timeline Phụ Đề</h2>
+        </div>
+        <button class="btn primary" style="flex:0;padding:6px 12px;font-size:0.8rem" id="btnAddLine">+ Thêm dòng</button>
+      </div>
+      <div id="timelineList" class="video-list"></div>
+    </section>
+  </main>
+
+  <script src="/editor.js"></script>
+</body>
+</html>

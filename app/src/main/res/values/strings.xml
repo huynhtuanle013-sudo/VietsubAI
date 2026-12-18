@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Vietsub AI</string>
+    <string name="service_notification_title">Vietsub AI Studio</string>
+    <string name="service_notification_text">Local AI &amp; Media Server đang hoạt động</string>
+</resources>
