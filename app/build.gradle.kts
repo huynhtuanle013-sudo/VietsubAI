@@ -46,6 +46,9 @@ android {
                 "META-INF/io.netty.versions.properties"
             )
         }
+        jniLibs {
+            pickFirsts += setOf("**/*.so")
+        }
     }
 }
 
@@ -70,4 +73,7 @@ dependencies {
     // Networking & HTML Parsing for Multi-Platform Downloader
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
     implementation("org.jsoup:jsoup:1.18.1")
+
+    // FFmpegKit
+    implementation("com.arthenica:ffmpeg-kit-full:6.0-2")
 }
